@@ -1,0 +1,352 @@
+TÓM TẮT CÁCH LÀM LAB211 VỚI THẦY TUANVM
+Rút ra từ 8 bài đã pass (P0001, P0011, P0070, P0071, P0074, P0101, P0103, P0105),
+2 file testcase và bài J1.S.P0006 (Binary Search).
+Quy trình 4 bước của thầy: Code → Test → Check → Review.
+
+==========================================================================
+BƯỚC 0: ĐỌC ĐỀ (trước khi gõ code)
+==========================================================================
+
+1. Đọc đủ 4 phần của đề, không chỉ phần Function details:
+   - Program Specifications: mô tả tổng quát, đôi khi có yêu cầu mà Function
+     details không nhắc lại.
+     Ví dụ P0006: "Display sorted array" chỉ có ở đây và trong ảnh giao diện.
+   - Function details: liệt kê từng chức năng (Function 1, Function 2...).
+   - Expectation of User interface: là ẢNH nằm trong file .docx. Output phải
+     giống ảnh này từng chữ, kể cả viết hoa/thường
+     (ví dụ "Sorted array:" chứ không phải "Sorted Array:").
+   - Guidelines: giải thích thuật toán. Các ví dụ tô màu ở đây chỉ để minh hoạ,
+     không bắt buộc phải in ra.
+
+2. Gạch ra 3 thứ:
+   - Chức năng: có mấy Function / mấy mục menu, mỗi mục làm gì.
+   - Input: kiểu dữ liệu, khoảng giá trị, định dạng, có được để trống không.
+   - Output: in theo định dạng nào, thông báo lỗi ra sao.
+   Mẹo: lập bảng "Đề yêu cầu | Hàm nào trong code làm" để lúc check đối chiếu.
+
+3. Hiểu đúng từ ngữ trong đề:
+   - "positive decimal number" = số nguyên dương hệ 10, KHÔNG phải số có dấu phẩy.
+   - "random integer in number range input" với random.nextInt(n) cho ra 0 → n-1.
+     Muốn ra 1 → n thì dùng random.nextInt(n) + 1.
+
+4. Tự liệt kê các trường hợp sai cho từng input. Các bài pass đều xử lý đủ:
+   - để trống
+   - chữ thay vì số
+   - số thực thay vì số nguyên
+   - ngoài khoảng (số âm, số 0...)
+   - sai định dạng (regex); với ngày thì thêm ngày không tồn tại (31/02)
+
+5. Chia class theo vai trò (với bài quản lý / bài lớn):
+   - Main: chỉ có khung chương trình
+   - Display: in menu và kết quả
+   - GetData / GetInputData: nhập và kiểm tra input
+   - XxxManager / Convert: xử lý logic
+   - Entity (Task, Product, Employee): đối tượng dữ liệu
+   Bài nhỏ (như P0006, khoảng 70 LOC) để chung 1 class, chia thành nhiều hàm
+   private static là được.
+
+==========================================================================
+BƯỚC 1: CODE, BẮT ĐẦU TỪ KHUNG TRONG MAIN
+==========================================================================
+
+Viết main trước: comment đánh số + lời gọi hàm (hàm tạm để rỗng).
+
+Ví dụ bài menu (P0105):
+
+    do {
+        //Display menu
+        display.displayMenu();
+        //Get user choice
+        choice = getData.getInt("Your choice:", "Choice must be in range [1-6]", 1, 6);
+        switch (choice) {
+            //1. Add Storekeeper
+            case 1: manager.addStore(storeList); break;
+            ...
+            //6. Exit
+            case 6: System.exit(0);
+        }
+    } while (true);
+
+Ví dụ bài thuật toán (P0006):
+
+    //1. Enter size of array
+    int sizeArr = inputPositiveNumber("Enter number of array:");
+    //2. Enter the number to search
+    int searchValue = inputPositiveNumber("Enter search value:");
+    //3. Generate random integer for array
+    int[] array = generateRandomArray(sizeArr);
+    //4. Sort array
+    sortArray(array);
+    //5. Display sorted array
+    displaySortedArray(array);
+    //6. Find index of search value by binary search
+    int index = searchBinary(array, searchValue, false);
+    //7. Display the index of search value
+    displaySearchResult(searchValue, index);
+
+Quy tắc cho main:
+- Chỉ khai báo biến, khai báo danh sách (ArrayList) rồi truyền vào hàm, và gọi hàm.
+- Không có if, for hay tính toán trong main (trừ switch điều hướng menu).
+- Thứ tự các bước phải đúng thứ tự trong đề và trong ảnh giao diện.
+- Số thứ tự trong comment phải liên tục, không trùng (lỗi hay gặp: hai dòng //5).
+- Thầy luôn hỏi khung này đầu tiên: phải đọc to từng dòng và giải thích luồng chạy.
+
+Thứ tự viết các hàm:
+1. Hàm nhập liệu dùng chung: getInt(msg, errMsg, min, max), getString(msg, errMsg, regex),
+   getDate(msg), getDouble(...). Một hàm dùng lại nhiều chỗ, thầy đánh giá cao.
+2. Các hàm xử lý chức năng.
+3. Các hàm hiển thị.
+
+Mỗi hàm chỉ làm MỘT việc:
+- Không nhét phần in mảng vào trong hàm sort hay hàm search.
+- Đề / giao diện có yêu cầu hiển thị gì thì tách thành hàm display riêng
+  và gọi từ main.
+
+--------------------------------------------------------------------------
+QUY TẮC COMMENT (bắt buộc, thầy check rất kỹ)
+--------------------------------------------------------------------------
+
+Bắt buộc comment cho: LOOP, CONDITION (if / else), REGEX, và các bước trong main.
+
+QUY TẮC VÀNG: comment chỉ mô tả ĐÚNG 1 DÒNG CODE NGAY PHÍA DƯỚI nó.
+- Với if: chỉ mô tả ĐIỀU KIỆN trong dòng if, KHÔNG mô tả phần thân bên trong.
+
+    ĐÚNG:
+        // check if value is empty
+        if (value.isEmpty()) {
+            System.out.println("Value is empty !");
+            continue;
+        }
+
+    SAI:  // check if value is empty and notify user and continue loop
+    SAI:  // check if test mode is on to print the current step
+
+- Với loop: mô tả vòng lặp chạy qua cái gì / đến khi nào.
+    // loop to access each element of array
+    // loop until the left index is greater than the right index
+    // loop until user enters a valid number
+
+- Với regex: giải thích TỪNG PHẦN.
+    // \d{1,2}: the number has 1 or 2 digits
+    // [-]: contains character -
+    // \d{4}: must have 4 digits
+    // [a-z]: matches characters from a to z
+
+Comment phải ĐÚNG với code (comment sai bị trừ như code sai):
+- Code dùng Arrays.sort thì không được ghi "by Selection sort".
+- Code là binary search thì không được ghi "by linear search".
+- Comment không được nói NGƯỢC điều kiện:
+    if (number <= 0)
+    SAI:  // check value of number must be positive
+    ĐÚNG: // check if number is less than or equal to 0
+- Điều kiện "chưa phải phần tử cuối":
+    if (i < array.length - 1)
+    ĐÚNG: // check if i is not the last index
+
+Comment phải rõ nghĩa và đúng ngữ pháp:
+- Tránh câu mơ hồ: "test mode", "loop run infinity", "check if case is test mode".
+  Viết rõ: "check if test mode is on".
+- Tránh lỗi ngữ pháp: "loop use to through...", "check if element if midIndex".
+- So sánh biến nào thì ghi đúng biến đó: if (i == midIndex) → "check if i is the middle index".
+- Nhánh else cũng nên có comment (vd: "middle element is greater than search value").
+  Đặt comment sao cho không bị hiểu nhầm là của dòng khác.
+- Không để comment rỗng / tạm như //???? khi nộp.
+- Đánh dấu cách trong comment cho thống nhất: "// check..." (có dấu cách sau //).
+
+Comment cho HÀM: không bắt buộc. Tên hàm rõ là đủ.
+- Nếu muốn thêm thì thêm cho TẤT CẢ các hàm và dùng Javadoc:
+    /**
+     * Display array and mark the middle element with [ ]
+     */
+- Hàm có hàm không, thầy sẽ hỏi "sao hàm này có mà hàm kia không?".
+
+--------------------------------------------------------------------------
+QUY TẮC ĐẶT TÊN
+--------------------------------------------------------------------------
+
+| Loại      | Quy tắc                                   | Ví dụ                                  |
+|-----------|-------------------------------------------|----------------------------------------|
+| Hàm       | động từ + danh từ, camelCase              | addTask, inputPositiveNumber,          |
+|           | (kiểu doSomething)                        | generateRandomArray, displayMenu       |
+| Biến      | đọc là hiểu mục đích                      | searchValue, leftIndex, midIndex,      |
+|           | tránh a, x, temp1                         | countStep, indexInList                 |
+| Class     | PascalCase, đại diện cho các hàm bên trong| Convert, TaskManager, Display          |
+
+Lỗi đặt tên hay gặp:
+- Hai hàm tên gần giống nhau: displayArr và displayArray → thầy hỏi "khác gì nhau?".
+  Đặt tên nói rõ việc làm: displaySortedArray, displayArrayWithMiddleElement.
+- Sai chính tả: sortArrayAccesing (→ Ascending), messege (→ message),
+  Genarate (→ Generate). Câu thông báo lặp chữ: "positive positive number".
+- Không thống nhất kiểu chữ: GetTaskType (hàm viết hoa), checkInput (class viết thường).
+
+Không dùng biến toàn cục:
+- Danh sách khai báo trong main rồi truyền qua tham số: manager.addTask(taskList, id).
+- Riêng Scanner làm field trong class GetData thì chấp nhận được.
+
+Format code: bấm Alt + Shift + F trong NetBeans trước khi nộp
+(tự thêm dấu cách: if(i==midIndex){ → if (i == midIndex) {).
+
+==========================================================================
+BƯỚC 2: TEST
+==========================================================================
+
+Mỗi lần chạy test một nhóm, theo thứ tự: input sai trước, input đúng sau.
+
+Ví dụ bộ test của P0006 (4 lần chạy):
+
+LẦN 1 + 2 - Test nhập liệu (testMode = false)
+  Mảng gán cứng giống ảnh giao diện: [1, 1, 1, 1, 3, 4, 6, 8, 9, 9]
+  Với CẢ HAI input "Enter number of array:" và "Enter search value:" thử lần lượt:
+    | Nhập     | Trường hợp       | Kết quả mong đợi                      |
+    |----------|------------------|---------------------------------------|
+    | (Enter)  | để trống         | Value is empty !                      |
+    | asdf     | chữ              | Input must be an integer number       |
+    | !@#$     | ký tự đặc biệt   | Input must be an integer number       |
+    | 2.32     | số thực          | Input must be an integer number       |
+    | -10      | số âm            | Please enter positive number          |
+    | 0        | số 0             | Please enter positive number          |
+    | 10       | đúng             | chuyển sang bước tiếp theo            |
+  Sau mỗi lần nhập sai phải hỏi lại đúng câu cũ, chương trình không crash.
+  Kết quả cuối:
+    - Lần 1: search 4  → "Found 4 at index: 5"  (giống ảnh giao diện)
+    - Lần 2: search 15 → "Not found 15 in array"
+
+LẦN 3 + 4 - Test thuật toán (testMode = true)
+  Mảng gán cứng theo Example của đề: [-1, 5, 6, 18, 19, 25, 46, 78, 102, 114]
+    - Lần 3: search 6   → 3 bước, "Found 6 at index: 2"     (Example 1)
+    - Lần 4: search 103 → 5 bước, bước 5 "searched value is absent",
+                          "Not found 103 in array"           (Example 2)
+  So từng dòng Step với Example trong đề: phần tử giữa, dấu so sánh (<, >, ==)
+  và số bước phải trùng khớp.
+
+Nguyên tắc chung:
+- Test đủ cả trường hợp TÌM THẤY và KHÔNG TÌM THẤY.
+- Có lỗi thì sửa rồi chạy lại TOÀN BỘ các lần test, không chỉ case vừa sửa.
+
+--------------------------------------------------------------------------
+TEST MODE (in từng bước thuật toán)
+--------------------------------------------------------------------------
+
+- Thêm tham số boolean testMode vào hàm thuật toán để in từng bước.
+  Comment: // check if test mode is on
+- Ảnh giao diện mẫu KHÔNG có các dòng Step → khi nộp để testMode = false.
+- In bước phải đặt TRƯỚC khi thay đổi leftIndex / rightIndex.
+- Định dạng giống đề: "Step 1 (middle element is 19 > 6):" (có dấu cách trước "(").
+- Console không tô màu được → in cả mảng, đánh dấu phần tử giữa bằng [ ]:
+    Step 1 (middle element is 19 > 6):   -1 5 6 18 [19] 25 46 78 102 114
+  Hàm in: displayArrayWithMiddleElement(array, midIndex).
+
+TRƯỚC KHI NỘP nhớ:
+- Bỏ mảng gán cứng, mở lại dòng generateRandomArray(...).
+- testMode = false.
+- Xoá code test thừa, comment tạm.
+
+==========================================================================
+BƯỚC 3: CHECK (tự kiểm trước khi lên gặp thầy)
+==========================================================================
+
+Mở đề và code chia đôi màn hình, kiểm lần lượt TỪNG KIỂU MỘT:
+
+1. Khung chương trình:
+   - main có đúng thứ tự các bước như đề và ảnh giao diện không?
+   - Comment trong main đánh số liên tục, đúng nội dung hàm được gọi chưa?
+2. Logic: đối chiếu bảng "Đề yêu cầu | Hàm nào làm".
+   Ví dụ P0006 có 2 Function, 6 yêu cầu nhỏ:
+     Function 1 - Nhập số nguyên dương:
+       (1) hỏi số phần tử mảng và số cần tìm  → inputPositiveNumber x2
+       (2) chỉ nhận số nguyên dương, sai thì nhập lại
+     Function 2 - Hiển thị index tìm được:
+       (3) tạo số ngẫu nhiên cho từng phần tử  → generateRandomArray
+       (4) sắp xếp mảng                        → sortArray
+       (5) hiển thị mảng đã sắp xếp            → displaySortedArray
+           (nằm ở Program Specifications + ảnh giao diện)
+       (6) hiển thị index của số cần tìm       → searchBinary + displaySearchResult
+3. Test: đã chạy hết testcase chưa? Output có giống ảnh giao diện từng chữ không?
+4. Comment: đọc lại từng comment, mỗi cái có khớp đúng 1 dòng ngay dưới không?
+
+Trong lúc check, tự đặt câu hỏi: "tại sao chỗ này dùng do-while?",
+"tại sao setLenient(false)?", "bỏ dòng này thì sao?". Đó chính là câu thầy sẽ hỏi.
+
+==========================================================================
+BƯỚC 4: REVIEW VÀ NHẬN LOC
+==========================================================================
+
+Thầy kiểm tra ĐÂY CÓ PHẢI CODE CỦA BẠN KHÔNG → dễ bị trả bài nhất ở đây.
+Thầy hỏi bất kỳ dòng nào, bắt sửa nhỏ tại chỗ, hỏi ý nghĩa regex.
+Thầy không code hộ, không test hộ, chỉ hướng dẫn hướng sửa.
+
+Câu hỏi hay gặp (ví dụ bài Binary Search P0006):
+
+Khung chương trình:
+- Giải thích luồng chạy của chương trình.
+- Sao hàm in mảng tách riêng? → Đề yêu cầu hiển thị, mỗi hàm làm một việc.
+
+Thuật toán:
+- Binary search hoạt động thế nào? → Lấy phần tử giữa, so sánh: bằng thì dừng,
+  nhỏ hơn số cần tìm thì tìm nửa phải (left = mid + 1),
+  lớn hơn thì tìm nửa trái (right = mid - 1).
+- Thuật toán có mấy yêu cầu? → 1 điều kiện bắt buộc (mảng đã sort),
+  3 bước (lấy giữa / bằng thì dừng / chọn nửa trái hoặc phải),
+  2 điều kiện dừng (tìm thấy / mảng con rỗng: left > right).
+- Tại sao phải sort trước? → Không sort thì không biết bỏ nửa nào.
+- Độ phức tạp? → O(log n), linear search là O(n). 1 triệu phần tử ~ 20 bước.
+- Tại sao while (left <= right) mà không phải <? → left == right vẫn còn 1 phần tử.
+- Tại sao mid + 1 / mid - 1? → mid đã so sánh rồi, giữ lại có thể lặp vô hạn.
+- Mảng có số trùng thì trả về index nào? → Index đầu tiên thuật toán gặp,
+  không nhất thiết là vị trí xuất hiện đầu tiên.
+- testMode để làm gì? → Bật/tắt in từng bước. Test thì true, chạy thật thì false.
+
+Nhập liệu:
+- Nhập chữ / số âm thì sao? → bắt NumberFormatException, kiểm tra <= 0, nhập lại.
+- Sao dùng nextLine() + parseInt mà không dùng nextInt()? → tránh trôi dòng,
+  bắt được input rỗng.
+- nextInt(n) ra khoảng nào? Muốn ra 1 → n sửa thế nào?
+
+Thầy có thể bắt sửa tại chỗ (tập trước):
+- Viết lại binary search bằng ĐỆ QUY (đề ghi "recursively or iteratively").
+- Tự viết hàm sort (bubble / selection) thay Arrays.sort.
+- In từng bước như Example trong đề.
+- Tìm vị trí xuất hiện ĐẦU TIÊN của số trùng.
+- Đổi điều kiện, thêm thông báo lỗi.
+
+Mẹo: tự viết lại hàm chính (vd searchBinary) mà không nhìn code. Viết được và
+giải thích được từng dòng thì trả lời được gần hết câu hỏi.
+
+==========================================================================
+LƯU Ý ĐỂ TRÁNH BỊ TRẢ BÀI
+==========================================================================
+
+1. Đừng chép nguyên bài pass. Chỉ tham khảo cấu trúc rồi tự viết lại.
+   Phải giải thích được từng dòng, kể cả hàm có sẵn: matches, parseInt,
+   SimpleDateFormat, Arrays.sort, printf.
+2. Lỗi trong chính các bài pass, KHÔNG học theo:
+   - P0001/BubbleSort.java khai báo array và test hai lần → không biên dịch được;
+     dùng throw new Exception() / throw new Error() để điều khiển luồng.
+   - Tên hàm/class không thống nhất: GetTaskType, VietnameseSystem,
+     CompareAndDisplay (hàm viết hoa), class checkInput, handleCapcha (viết thường).
+   - TaskManager extends ArrayList<Task> nhưng không dùng → bị hỏi vặn.
+   - Comment //5. Exit ở case 6 bị đánh sai số.
+3. Dùng sc.nextLine() rồi tự parse, không dùng nextInt().
+4. Mọi input lặp lại đến khi đúng, có thông báo lỗi rõ ràng. Không để crash.
+5. Không để code test thừa (boolean test, mảng gán cứng, // test case) khi nộp,
+   trừ khi đề yêu cầu in từng bước.
+6. Output phải khớp ảnh giao diện từng chữ (hoa/thường, dấu cách, dấu câu).
+7. Chọn bài có LOC hợp sức: P0103 = 20, P0001 = 40, P0006 = 70,
+   P0011/P0074/P0101/P0105 = 100, P0070/P0071 = 150.
+   Làm chắc 1–2 bài nhỏ trước để quen cách thầy check rồi mới lên bài 100–150 LOC.
+
+==========================================================================
+CHECKLIST NHANH TRƯỚC KHI LÊN GẶP THẦY
+==========================================================================
+
+[ ] main chỉ gọi hàm, comment đánh số liên tục, đúng thứ tự đề
+[ ] Mỗi loop / if / else / regex có comment, mô tả đúng 1 dòng ngay dưới
+[ ] Không comment nào sai so với code (tên thuật toán, điều kiện ngược)
+[ ] Không lỗi chính tả trong tên hàm, tên biến, comment, câu thông báo
+[ ] Không có hai hàm tên gần giống nhau
+[ ] Output giống ảnh giao diện từng chữ
+[ ] Đã chạy hết testcase (input sai cho từng input, tìm thấy, không tìm thấy,
+    các Example của đề)
+[ ] Đã bỏ mảng gán cứng, testMode = false, xoá comment tạm (//????)
+[ ] Đã bấm Alt + Shift + F để format
+[ ] Tự giải thích được từng dòng, tự viết lại được hàm chính
